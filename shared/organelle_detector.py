@@ -208,9 +208,21 @@ class TEMImageDataset(Dataset):
 
         # Get the annotations
         labels = annotations["Class id"].values
-        labels_tensor = torch.tensor(labels, dtype=torch.int64)
-
         boxes = annotations[["XMin", "YMin", "XMax", "YMax"]].values
+
+        if len(boxes) > 0:
+            # Calculate width and height
+            widths = boxes[:, 2] - boxes[:, 0]
+            heights = boxes[:, 3] - boxes[:, 1]
+
+            # CRITICAL: Keep only boxes with strictly positive width/height
+            # (and optionally >= your 5x5 pixel minimum threshold)
+            valid_mask = (widths > 0) & (heights > 0) & (widths >= 5) & (heights >= 5)
+
+            boxes = boxes[valid_mask]
+            labels = labels[valid_mask]
+
+        labels_tensor = torch.tensor(labels, dtype=torch.int64)
         boxes_tensor = torch.tensor(boxes, dtype=torch.float32)
 
         target = {
@@ -838,7 +850,8 @@ def segment_sam2(bbox, output_dir, config: PredictionConfig):
         geojson_data = {"type": "FeatureCollection", "features": features}
 
         # Save the objects
-        output_geojson_path = output_dir / "test_annotations.geojson"
+        output_fn = Path(b["image_path"]).stem
+        output_geojson_path = output_dir / f"{output_fn}_annotations.geojson"
         with open(output_geojson_path, "w") as f:
             json.dump(geojson_data, f, indent=2)
 

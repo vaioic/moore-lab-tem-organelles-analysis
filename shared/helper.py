@@ -81,6 +81,14 @@ def clean_data(root_data_dir, base_output_dir):
             # Read in the data to a DataFrame
             df = pd.read_csv(bbox_csv)
 
+            widths = df["XMax"] - df["XMin"]
+            heights = df["YMax"] - df["YMin"]
+            valid_mask = (widths >= 5) & (heights >= 5)
+            df = df[valid_mask].copy()
+
+            if df.empty:
+                continue
+
             # Add the mouse number and cell number columns
             df["Mouse ID"] = mouse_id
             df["Cell ID"] = cell_id

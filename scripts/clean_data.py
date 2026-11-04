@@ -24,14 +24,3 @@ for f in csv_files:
 df = pd.concat(all_data)
 
 df.to_csv(annotation_path / "merged.csv", index=False)
-
-
-# from shared.organelle_detector import train_rcnn
-
-# train_rcnn(
-#     "../data/Dataset01/clean/mouse192.csv",
-#     "../test_train",
-#     model_name="test_1",
-#     validation_data_path=None,
-#     num_epochs=5,
-# )
