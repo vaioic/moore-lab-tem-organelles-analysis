@@ -1,14 +1,3 @@
-def imageData = getCurrentImageData()
-
-// Define output path (relative to project)
-def outputDir = buildFilePath(PROJECT_BASE_DIR, 'export')
-mkdirs(outputDir)
-def name = GeneralTools.stripExtension(imageData.getServer().getMetadata().getName())
-def path = buildFilePath(outputDir, name + "-labels.tif")
-
-// Define how much to downsample during export (may be required for large images)
-double downsample = 1
-
 // Create an ImageServer where the pixels are derived from annotations
 def imageData = getCurrentImageData()
 
